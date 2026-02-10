@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-  <title>Golden Walk with Buddy</title>
+  <title>Golden Walk with Max</title>
   <style>
     :root {
       color-scheme: only light;
@@ -19,7 +19,7 @@
     body {
       margin: 0;
       font-family: Arial, Helvetica, sans-serif;
-      background: #f4f4f4;
+      background: linear-gradient(180deg, #d7e9ff 0%, #f6fbff 45%, #ecf6e9 100%);
       color: #1f1f1f;
       display: flex;
       justify-content: center;
@@ -32,6 +32,12 @@
       display: flex;
       flex-direction: column;
       gap: 8px;
+      background: rgba(255, 255, 255, 0.72);
+      border: 1px solid rgba(148, 172, 205, 0.36);
+      border-radius: 14px;
+      backdrop-filter: blur(3px);
+      box-shadow: 0 10px 25px rgba(57, 82, 117, 0.16);
+      padding: 10px 10px 12px;
     }
 
     h1 {
@@ -56,19 +62,20 @@
     }
 
     .hud-item {
-      background: #ffffff;
-      border: 2px solid #dedede;
+      background: linear-gradient(180deg, #ffffff 0%, #f8fbff 100%);
+      border: 2px solid #d4e4f5;
       border-radius: 8px;
       padding: 8px 10px;
       text-align: center;
+      box-shadow: 0 2px 8px rgba(66, 96, 135, 0.1);
     }
 
     .canvas-wrap {
       background: #ffffff;
-      border: 2px solid #d8d8d8;
+      border: 2px solid #cfe0f5;
       border-radius: 12px;
       overflow: hidden;
-      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.08);
+      box-shadow: 0 5px 14px rgba(51, 81, 123, 0.15);
     }
 
     canvas {
@@ -103,6 +110,7 @@
 
     .result.show {
       display: block;
+      animation: pop-in 180ms ease-out;
     }
 
     .result.win {
@@ -120,6 +128,7 @@
     .controls {
       display: flex;
       gap: 10px;
+      align-items: stretch;
     }
 
     .dpad {
@@ -142,16 +151,16 @@
       border-radius: 10px;
       font-size: 18px;
       font-weight: 700;
-      background: #e1e1e1;
+      background: linear-gradient(180deg, #ecf2fc 0%, #d9e3f3 100%);
       color: #222;
-      box-shadow: inset 0 -3px 0 rgba(0, 0, 0, 0.15);
+      box-shadow: inset 0 -3px 0 rgba(30, 47, 75, 0.22), 0 2px 6px rgba(42, 59, 88, 0.18);
       touch-action: none;
     }
 
     .btn:active,
     .btn.active {
       transform: translateY(1px);
-      background: #d2d2d2;
+      background: linear-gradient(180deg, #dbe7fb 0%, #cad7ef 100%);
       box-shadow: inset 0 -1px 0 rgba(0, 0, 0, 0.15);
     }
 
@@ -177,14 +186,28 @@
 
     .action-btn {
       font-size: 16px;
-      background: #cfe5ff;
+      color: #183055;
+    }
+
+    #feedBtn {
+      background: linear-gradient(180deg, #fff2ba 0%, #f8de73 100%);
+    }
+
+    #throwBtn {
+      background: linear-gradient(180deg, #d8ecff 0%, #9ec8f4 100%);
+    }
+
+    .meta-actions {
+      display: flex;
+      gap: 8px;
+      align-items: center;
     }
 
     .start-btn {
-      width: 100%;
+      flex: 1;
       border: 0;
       border-radius: 10px;
-      background: #8b5cf6;
+      background: linear-gradient(180deg, #9064fb 0%, #7546de 100%);
       color: #fff;
       font-size: 18px;
       font-weight: 700;
@@ -198,22 +221,57 @@
       box-shadow: inset 0 -1px 0 rgba(0, 0, 0, 0.2);
     }
 
+    .audio-btn {
+      width: 38%;
+      min-width: 128px;
+      border: 0;
+      border-radius: 10px;
+      font-size: 15px;
+      font-weight: 700;
+      padding: 12px 8px;
+      color: #173953;
+      background: linear-gradient(180deg, #ccf2ff 0%, #9dd7ef 100%);
+      box-shadow: inset 0 -3px 0 rgba(0, 0, 0, 0.18), 0 2px 6px rgba(35, 75, 104, 0.2);
+      touch-action: manipulation;
+    }
+
+    .audio-btn.muted {
+      color: #5e2635;
+      background: linear-gradient(180deg, #ffd7e4 0%, #f7a6bd 100%);
+    }
+
+    .audio-btn:active {
+      transform: translateY(1px);
+      box-shadow: inset 0 -1px 0 rgba(0, 0, 0, 0.18);
+    }
+
     .tips {
       margin: 0;
       font-size: 13px;
       line-height: 1.35;
       color: #3a3a3a;
-      background: #fff;
-      border: 1px solid #dddddd;
+      background: #fbfdff;
+      border: 1px solid #d0deef;
       border-radius: 8px;
       padding: 8px 10px;
+    }
+
+    @keyframes pop-in {
+      from {
+        transform: scale(0.97);
+        opacity: 0.5;
+      }
+      to {
+        transform: scale(1);
+        opacity: 1;
+      }
     }
   </style>
 </head>
 <body>
   <main class="game-shell">
-    <h1>Golden Walk with Buddy</h1>
-    <p class="subtitle">Help Nora care for her golden labrador in the park.</p>
+    <h1>Golden Walk with Max</h1>
+    <p class="subtitle">Help Mona care for Max, her golden labrador, in the park.</p>
 
     <section class="hud">
       <div class="hud-item">Bond: <span id="bondValue">0</span>/12</div>
@@ -226,7 +284,7 @@
       <canvas id="gameCanvas" width="360" height="520" aria-label="Game area"></canvas>
     </section>
 
-    <div id="statusLine" class="status-line">Tap Start, then keep Buddy happy.</div>
+    <div id="statusLine" class="status-line">Tap Start, then keep Max happy.</div>
     <div id="resultBox" class="result"></div>
 
     <section class="controls">
@@ -238,17 +296,20 @@
       </div>
 
       <div class="action-panel">
-        <button class="btn action-btn" id="feedBtn" aria-label="Feed Buddy">Feed Buddy</button>
+        <button class="btn action-btn" id="feedBtn" aria-label="Feed Max">Feed Max</button>
         <button class="btn action-btn" id="throwBtn" aria-label="Throw ball">Throw Ball</button>
       </div>
     </section>
 
-    <button id="startBtn" class="start-btn">Start Walk</button>
+    <section class="meta-actions">
+      <button id="startBtn" class="start-btn">Start Walk</button>
+      <button id="audioToggle" class="audio-btn" aria-label="Toggle game sound">Sound: On</button>
+    </section>
 
     <p class="tips">
       Goal: reach 12 bond points before time runs out.<br>
-      Gain bond by feeding Buddy when close, or by throwing the ball for fetch.<br>
-      Collect biscuit icons to stock treats. Stay near Buddy to protect happiness.
+      Gain bond by feeding Max when close, or by throwing the ball for fetch.<br>
+      Collect biscuit icons to stock treats. Stay near Max to protect happiness.
     </p>
   </main>
 
@@ -258,6 +319,7 @@
 
       const WORLD_WIDTH = 360;
       const WORLD_HEIGHT = 520;
+      const TAU = Math.PI * 2;
 
       const canvas = document.getElementById("gameCanvas");
       const ctx = canvas.getContext("2d");
@@ -270,6 +332,7 @@
       const resultBox = document.getElementById("resultBox");
 
       const startBtn = document.getElementById("startBtn");
+      const audioToggle = document.getElementById("audioToggle");
       const feedBtn = document.getElementById("feedBtn");
       const throwBtn = document.getElementById("throwBtn");
       const moveButtons = Array.from(document.querySelectorAll("[data-dir]"));
@@ -285,7 +348,9 @@
         spawnTimer: 0,
         throwCooldown: 0,
         lastTimestamp: 0,
-        statusTimer: 0
+        statusTimer: 0,
+        sceneTime: 0,
+        ambientTimer: 0
       };
 
       const input = {
@@ -301,7 +366,9 @@
         radius: 16,
         speed: 175,
         faceX: 0,
-        faceY: -1
+        faceY: -1,
+        walkCycle: 0,
+        moving: false
       };
 
       const dog = {
@@ -311,19 +378,48 @@
         speed: 125,
         state: "wander",
         targetX: WORLD_WIDTH * 0.62,
-        targetY: WORLD_HEIGHT - 110
+        targetY: WORLD_HEIGHT - 110,
+        gait: 0,
+        lookX: 1,
+        lookY: 0
       };
 
       const ball = {
         active: false,
         x: 0,
         y: 0,
-        radius: 6
+        radius: 6,
+        spin: 0
       };
 
       const treats = [];
+      const sparkles = [];
       const pointerToDir = new Map();
       const dirCounts = { up: 0, down: 0, left: 0, right: 0 };
+
+      const clouds = Array.from({ length: 5 }, function (_, index) {
+        return {
+          x: index * 95 + random(0, 50),
+          y: random(35, 120),
+          size: random(26, 42),
+          speed: random(8, 17)
+        };
+      });
+
+      const flowers = Array.from({ length: 24 }, function () {
+        return {
+          x: random(16, WORLD_WIDTH - 16),
+          y: random(WORLD_HEIGHT * 0.54, WORLD_HEIGHT - 18),
+          phase: random(0, TAU),
+          petal: Math.random() > 0.5 ? "#ffd1de" : "#ffef95"
+        };
+      });
+
+      const audioState = {
+        enabled: true,
+        context: null,
+        masterGain: null
+      };
 
       function random(min, max) {
         return min + Math.random() * (max - min);
@@ -337,6 +433,127 @@
         const dx = x2 - x1;
         const dy = y2 - y1;
         return Math.hypot(dx, dy);
+      }
+
+      function setAudioLabel() {
+        audioToggle.textContent = "Sound: " + (audioState.enabled ? "On" : "Off");
+        audioToggle.classList.toggle("muted", !audioState.enabled);
+      }
+
+      function ensureAudioReady() {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (!AudioContextClass) {
+          return false;
+        }
+
+        if (!audioState.context) {
+          audioState.context = new AudioContextClass();
+          audioState.masterGain = audioState.context.createGain();
+          audioState.masterGain.gain.value = audioState.enabled ? 0.16 : 0.0001;
+          audioState.masterGain.connect(audioState.context.destination);
+        }
+
+        if (audioState.context.state === "suspended") {
+          audioState.context.resume();
+        }
+
+        return true;
+      }
+
+      function playTone(frequency, duration, type, volume, startOffset) {
+        if (!audioState.enabled) {
+          return;
+        }
+        if (!ensureAudioReady() || audioState.context.state !== "running") {
+          return;
+        }
+
+        const when = audioState.context.currentTime + (startOffset || 0);
+        const oscillator = audioState.context.createOscillator();
+        const gainNode = audioState.context.createGain();
+
+        oscillator.type = type || "sine";
+        oscillator.frequency.setValueAtTime(Math.max(40, frequency), when);
+
+        gainNode.gain.setValueAtTime(0.0001, when);
+        gainNode.gain.linearRampToValueAtTime(volume || 0.05, when + 0.015);
+        gainNode.gain.exponentialRampToValueAtTime(0.0001, when + duration);
+
+        oscillator.connect(gainNode);
+        gainNode.connect(audioState.masterGain);
+
+        oscillator.start(when);
+        oscillator.stop(when + duration + 0.03);
+      }
+
+      function playCollectSound() {
+        playTone(880, 0.09, "triangle", 0.035, 0);
+        playTone(1130, 0.12, "triangle", 0.03, 0.05);
+      }
+
+      function playFeedSound() {
+        playTone(540, 0.14, "sine", 0.045, 0);
+        playTone(740, 0.18, "triangle", 0.034, 0.07);
+      }
+
+      function playThrowSound() {
+        playTone(280, 0.12, "square", 0.03, 0);
+      }
+
+      function playFetchReturnSound() {
+        playTone(520, 0.1, "triangle", 0.034, 0);
+        playTone(690, 0.13, "triangle", 0.03, 0.06);
+        playTone(890, 0.16, "triangle", 0.028, 0.12);
+      }
+
+      function playStartSound() {
+        playTone(390, 0.11, "sine", 0.032, 0);
+        playTone(520, 0.13, "triangle", 0.03, 0.08);
+      }
+
+      function playWinSound() {
+        playTone(520, 0.14, "triangle", 0.04, 0);
+        playTone(690, 0.16, "triangle", 0.035, 0.11);
+        playTone(900, 0.24, "triangle", 0.032, 0.21);
+      }
+
+      function playLoseSound() {
+        playTone(360, 0.16, "sawtooth", 0.03, 0);
+        playTone(240, 0.22, "sine", 0.028, 0.12);
+      }
+
+      function emitSparkles(x, y, color, count) {
+        for (let i = 0; i < count; i += 1) {
+          const angle = random(0, TAU);
+          const speed = random(18, 86);
+          sparkles.push({
+            x: x,
+            y: y,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed - 8,
+            age: 0,
+            life: random(0.3, 0.72),
+            size: random(1.4, 3.2),
+            color: color
+          });
+        }
+        if (sparkles.length > 180) {
+          sparkles.splice(0, sparkles.length - 180);
+        }
+      }
+
+      function updateSparkles(dt) {
+        for (let i = sparkles.length - 1; i >= 0; i -= 1) {
+          const particle = sparkles[i];
+          particle.age += dt;
+          if (particle.age >= particle.life) {
+            sparkles.splice(i, 1);
+            continue;
+          }
+          particle.vy += 45 * dt;
+          particle.x += particle.vx * dt;
+          particle.y += particle.vy * dt;
+        }
       }
 
       function setStatus(text, seconds, isWarn) {
@@ -422,25 +639,35 @@
         state.spawnTimer = 0;
         state.throwCooldown = 0;
         state.statusTimer = 0;
+        state.ambientTimer = 0;
 
         player.x = WORLD_WIDTH * 0.5;
         player.y = WORLD_HEIGHT - 95;
         player.faceX = 0;
         player.faceY = -1;
+        player.walkCycle = 0;
+        player.moving = false;
 
         dog.x = WORLD_WIDTH * 0.62;
         dog.y = WORLD_HEIGHT - 110;
         dog.state = "wander";
+        dog.gait = 0;
+        dog.lookX = 1;
+        dog.lookY = 0;
         chooseDogWanderTarget();
 
         ball.active = false;
+        ball.spin = 0;
         treats.length = 0;
+        sparkles.length = 0;
         for (let i = 0; i < 6; i += 1) {
           spawnTreat();
         }
 
         clearResult();
-        setStatus("Walk started. Care for Buddy!", 1.7, false);
+        setStatus("Walk started. Care for Max!", 1.7, false);
+        emitSparkles(player.x, player.y - 18, "181,150,255", 18);
+        playStartSound();
         refreshHud();
       }
 
@@ -448,27 +675,37 @@
         state.running = false;
         setResult(text, didWin);
         setStatus(didWin ? "Great teamwork!" : "Try another walk.", 0, !didWin);
+        if (didWin) {
+          emitSparkles(player.x, player.y - 20, "245,212,96", 22);
+          emitSparkles(dog.x, dog.y - 18, "255,214,132", 22);
+          playWinSound();
+        } else {
+          emitSparkles(dog.x, dog.y - 14, "249,157,157", 14);
+          playLoseSound();
+        }
       }
 
-      function feedBuddy() {
+      function feedMax() {
         if (!state.running) {
           return;
         }
         if (state.treats <= 0) {
-          setStatus("Collect biscuits before feeding Buddy.", 1.4, true);
+          setStatus("Collect biscuits before feeding Max.", 1.4, true);
           return;
         }
 
         const nearDog = distance(player.x, player.y, dog.x, dog.y) <= 74;
         if (!nearDog) {
-          setStatus("Move closer to Buddy to feed him.", 1.4, true);
+          setStatus("Move closer to Max to feed him.", 1.4, true);
           return;
         }
 
         state.treats -= 1;
         state.happiness = Math.min(100, state.happiness + 14);
         state.bond += 1;
-        setStatus("Buddy loved that treat!", 1.2, false);
+        setStatus("Max loved that treat!", 1.2, false);
+        emitSparkles(dog.x, dog.y - 14, "255,226,122", 15);
+        playFeedSound();
       }
 
       function throwBall() {
@@ -476,7 +713,7 @@
           return;
         }
         if (ball.active) {
-          setStatus("Buddy is already fetching.", 1.2, true);
+          setStatus("Max is already fetching.", 1.2, true);
           return;
         }
         if (state.throwCooldown > 0) {
@@ -502,7 +739,9 @@
         ball.active = true;
         dog.state = "fetch-ball";
         state.throwCooldown = 1.8;
-        setStatus("Buddy runs for the ball!", 1.1, false);
+        setStatus("Max runs for the ball!", 1.1, false);
+        emitSparkles(ball.x, ball.y, "166,216,255", 9);
+        playThrowSound();
       }
 
       function updatePlayer(dt) {
@@ -510,6 +749,7 @@
         const axisY = (input.down ? 1 : 0) - (input.up ? 1 : 0);
 
         if (axisX === 0 && axisY === 0) {
+          player.moving = false;
           return;
         }
 
@@ -521,11 +761,22 @@
         player.y = clamp(player.y + dirY * player.speed * dt, 12, WORLD_HEIGHT - 12);
         player.faceX = dirX;
         player.faceY = dirY;
+        player.moving = true;
+        player.walkCycle += dt * 10;
       }
 
       function updateDog(dt) {
         if (dog.state === "wander") {
+          const lookX = dog.targetX - dog.x;
+          const lookY = dog.targetY - dog.y;
+          const lookDistance = Math.hypot(lookX, lookY);
+          if (lookDistance > 0.0001) {
+            dog.lookX = lookX / lookDistance;
+            dog.lookY = lookY / lookDistance;
+          }
+
           const reached = moveToward(dog, dog.targetX, dog.targetY, dog.speed * dt);
+          dog.gait += dt * 6;
           if (reached) {
             chooseDogWanderTarget();
           }
@@ -533,7 +784,16 @@
         }
 
         if (dog.state === "fetch-ball") {
+          const lookX = ball.x - dog.x;
+          const lookY = ball.y - dog.y;
+          const lookDistance = Math.hypot(lookX, lookY);
+          if (lookDistance > 0.0001) {
+            dog.lookX = lookX / lookDistance;
+            dog.lookY = lookY / lookDistance;
+          }
+
           const reachedBall = moveToward(dog, ball.x, ball.y, (dog.speed + 45) * dt);
+          dog.gait += dt * 11;
           if (reachedBall) {
             dog.state = "fetch-return";
           }
@@ -541,7 +801,16 @@
         }
 
         if (dog.state === "fetch-return") {
+          const lookX = player.x - dog.x;
+          const lookY = player.y - dog.y;
+          const lookDistance = Math.hypot(lookX, lookY);
+          if (lookDistance > 0.0001) {
+            dog.lookX = lookX / lookDistance;
+            dog.lookY = lookY / lookDistance;
+          }
+
           moveToward(dog, player.x, player.y, (dog.speed + 55) * dt);
+          dog.gait += dt * 12;
           ball.x = dog.x;
           ball.y = dog.y;
 
@@ -551,18 +820,26 @@
             chooseDogWanderTarget();
             state.happiness = Math.min(100, state.happiness + 17);
             state.bond += 1;
-            setStatus("Buddy brought it back!", 1.1, false);
+            setStatus("Max brought it back!", 1.1, false);
+            emitSparkles(dog.x, dog.y - 10, "157,238,157", 16);
+            playFetchReturnSound();
           }
         }
       }
 
       function updateTreatCollection() {
+        let collected = 0;
         for (let i = treats.length - 1; i >= 0; i -= 1) {
           const t = treats[i];
           if (distance(player.x, player.y, t.x, t.y) <= player.radius + t.radius + 3) {
             treats.splice(i, 1);
             state.treats += 1;
+            collected += 1;
+            emitSparkles(t.x, t.y, "255,233,152", 8);
           }
+        }
+        if (collected > 0) {
+          playCollectSound();
         }
       }
 
@@ -574,17 +851,23 @@
         state.timeLeft = Math.max(0, state.timeLeft - dt);
         state.spawnTimer += dt;
         state.throwCooldown = Math.max(0, state.throwCooldown - dt);
+        state.ambientTimer += dt;
 
         if (state.statusTimer > 0) {
           state.statusTimer = Math.max(0, state.statusTimer - dt);
           if (state.statusTimer === 0 && state.running) {
-            setStatus("Keep Buddy close, fed, and active.", 0, false);
+            setStatus("Keep Max close, fed, and active.", 0, false);
           }
         }
 
         if (state.spawnTimer >= 2.15) {
           state.spawnTimer = 0;
           spawnTreat();
+        }
+
+        if (state.ambientTimer >= 2.8) {
+          state.ambientTimer = 0;
+          playTone(205 + random(-10, 16), 0.24, "sine", 0.011, 0);
         }
 
         updatePlayer(dt);
@@ -604,51 +887,178 @@
         state.happiness = Math.max(0, state.happiness - drain);
 
         if (state.bond >= state.targetBond) {
-          endGame(true, "You built strong trust! Nora and Buddy had a joyful walk.");
+          endGame(true, "You built strong trust! Mona and Max had a joyful walk.");
           return;
         }
 
         if (state.happiness <= 0) {
-          endGame(false, "Buddy became stressed. Stay close and care for him faster.");
+          endGame(false, "Max became stressed. Stay close and care for him faster.");
           return;
         }
 
         if (state.timeLeft <= 0) {
-          endGame(false, "Time is up. Keep feeding and fetching to reach 12 bond.");
+          endGame(false, "Time is up. Keep feeding and fetching with Max to reach 12 bond.");
         }
       }
 
+      function drawCloud(x, y, size) {
+        ctx.save();
+        ctx.globalAlpha = 0.88;
+        ctx.fillStyle = "#ffffff";
+        ctx.beginPath();
+        ctx.arc(x, y, size * 0.42, 0, TAU);
+        ctx.arc(x + size * 0.4, y + 2, size * 0.32, 0, TAU);
+        ctx.arc(x - size * 0.36, y + 4, size * 0.33, 0, TAU);
+        ctx.arc(x + size * 0.06, y - size * 0.22, size * 0.28, 0, TAU);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      function drawTree(x, y, scale) {
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.scale(scale, scale);
+        ctx.fillStyle = "#7a532d";
+        ctx.fillRect(-3.4, 9, 6.8, 22);
+        ctx.fillStyle = "#4a9a4a";
+        ctx.beginPath();
+        ctx.arc(0, 4, 13, 0, TAU);
+        ctx.arc(-8, 11, 9, 0, TAU);
+        ctx.arc(8, 11, 9, 0, TAU);
+        ctx.fill();
+        ctx.restore();
+      }
+
       function drawGround() {
-        ctx.fillStyle = "#9bd46c";
+        const skyGradient = ctx.createLinearGradient(0, 0, 0, WORLD_HEIGHT);
+        skyGradient.addColorStop(0, "#8dcdff");
+        skyGradient.addColorStop(0.45, "#d8f1ff");
+        skyGradient.addColorStop(0.46, "#9fdd7a");
+        skyGradient.addColorStop(1, "#73c35a");
+        ctx.fillStyle = skyGradient;
         ctx.fillRect(0, 0, WORLD_WIDTH, WORLD_HEIGHT);
 
-        ctx.fillStyle = "#cdb88b";
-        ctx.fillRect(0, WORLD_HEIGHT * 0.44, WORLD_WIDTH, 64);
+        const sunY = 76 + Math.sin(state.sceneTime * 0.65) * 2;
+        ctx.fillStyle = "rgba(255,221,114,0.32)";
+        ctx.beginPath();
+        ctx.arc(302, sunY, 42, 0, TAU);
+        ctx.fill();
+        ctx.fillStyle = "#ffe08a";
+        ctx.beginPath();
+        ctx.arc(302, sunY, 28, 0, TAU);
+        ctx.fill();
 
-        ctx.fillStyle = "#79bc4f";
-        for (let i = 0; i < 6; i += 1) {
-          const x = 24 + i * 63;
-          const y = 30 + (i % 2) * 16;
+        for (const cloud of clouds) {
+          const cloudX = (cloud.x + state.sceneTime * cloud.speed) % (WORLD_WIDTH + 140) - 70;
+          drawCloud(cloudX, cloud.y, cloud.size);
+        }
+
+        ctx.fillStyle = "#86c966";
+        ctx.beginPath();
+        ctx.moveTo(0, 292);
+        ctx.quadraticCurveTo(85, 218, 170, 268);
+        ctx.quadraticCurveTo(274, 206, WORLD_WIDTH, 284);
+        ctx.lineTo(WORLD_WIDTH, WORLD_HEIGHT);
+        ctx.lineTo(0, WORLD_HEIGHT);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.fillStyle = "#6cb956";
+        ctx.beginPath();
+        ctx.moveTo(0, 338);
+        ctx.quadraticCurveTo(130, 258, 235, 340);
+        ctx.quadraticCurveTo(290, 292, WORLD_WIDTH, 344);
+        ctx.lineTo(WORLD_WIDTH, WORLD_HEIGHT);
+        ctx.lineTo(0, WORLD_HEIGHT);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.fillStyle = "#ccb892";
+        ctx.beginPath();
+        ctx.moveTo(72, WORLD_HEIGHT);
+        ctx.quadraticCurveTo(118, 390, 86, 282);
+        ctx.quadraticCurveTo(66, 204, 132, 108);
+        ctx.lineTo(186, 108);
+        ctx.quadraticCurveTo(111, 215, 134, 292);
+        ctx.quadraticCurveTo(162, 390, 140, WORLD_HEIGHT);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.fillStyle = "rgba(103,177,227,0.82)";
+        ctx.beginPath();
+        ctx.ellipse(286, 392, 50, 26, 0, 0, TAU);
+        ctx.fill();
+        ctx.strokeStyle = "rgba(236,251,255,0.58)";
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.ellipse(286, 392, 34, 15, 0, 0, TAU);
+        ctx.stroke();
+
+        for (const flower of flowers) {
+          const sway = Math.sin(state.sceneTime * 2.1 + flower.phase) * 1.2;
+          ctx.strokeStyle = "#4d8d45";
+          ctx.lineWidth = 1.2;
           ctx.beginPath();
-          ctx.arc(x, y, 14, 0, Math.PI * 2);
+          ctx.moveTo(flower.x, flower.y + 4);
+          ctx.lineTo(flower.x + sway, flower.y - 6);
+          ctx.stroke();
+
+          ctx.fillStyle = flower.petal;
+          for (let i = 0; i < 5; i += 1) {
+            const angle = i * (TAU / 5);
+            ctx.beginPath();
+            ctx.arc(
+              flower.x + sway + Math.cos(angle) * 2.8,
+              flower.y - 6 + Math.sin(angle) * 2.8,
+              2,
+              0,
+              TAU
+            );
+            ctx.fill();
+          }
+
+          ctx.fillStyle = "#ffe065";
+          ctx.beginPath();
+          ctx.arc(flower.x + sway, flower.y - 6, 1.35, 0, TAU);
           ctx.fill();
         }
 
-        ctx.fillStyle = "#6b4f2b";
-        ctx.fillRect(18, WORLD_HEIGHT - 72, 58, 10);
+        drawTree(34, 258, 1);
+        drawTree(332, 248, 0.95);
+        drawTree(306, 150, 0.82);
+
+        ctx.fillStyle = "#795731";
+        ctx.fillRect(16, WORLD_HEIGHT - 72, 58, 10);
         ctx.fillRect(WORLD_WIDTH - 76, WORLD_HEIGHT - 72, 58, 10);
       }
 
       function drawTreatItem(x, y, radius) {
-        ctx.fillStyle = "#9a5a1e";
+        const pulse = 0.7 + Math.sin(state.sceneTime * 8 + x * 0.05) * 0.35;
+
+        ctx.fillStyle = "rgba(255,238,170,0.33)";
         ctx.beginPath();
-        ctx.arc(x, y, radius, 0, Math.PI * 2);
+        ctx.arc(x, y, radius + 3.8 + pulse, 0, TAU);
         ctx.fill();
 
-        ctx.fillStyle = "#f6d7aa";
+        const biscuitGradient = ctx.createRadialGradient(
+          x - 1,
+          y - 1,
+          1,
+          x,
+          y,
+          radius + 1.8
+        );
+        biscuitGradient.addColorStop(0, "#d29a4f");
+        biscuitGradient.addColorStop(1, "#90541b");
+        ctx.fillStyle = biscuitGradient;
         ctx.beginPath();
-        ctx.arc(x - 2, y - 2, 1.4, 0, Math.PI * 2);
-        ctx.arc(x + 2, y + 1, 1.2, 0, Math.PI * 2);
+        ctx.arc(x, y, radius, 0, TAU);
+        ctx.fill();
+
+        ctx.fillStyle = "#f6ddb6";
+        ctx.beginPath();
+        ctx.arc(x - 2, y - 2, 1.4, 0, TAU);
+        ctx.arc(x + 2, y + 1, 1.2, 0, TAU);
         ctx.fill();
       }
 
@@ -656,69 +1066,130 @@
         if (!ball.active) {
           return;
         }
+
+        ctx.fillStyle = "rgba(241,223,61,0.28)";
+        ctx.beginPath();
+        ctx.arc(ball.x, ball.y, ball.radius + 5, 0, TAU);
+        ctx.fill();
+
         ctx.fillStyle = "#f1de3e";
         ctx.beginPath();
-        ctx.arc(ball.x, ball.y, ball.radius, 0, Math.PI * 2);
+        ctx.arc(ball.x, ball.y, ball.radius, 0, TAU);
         ctx.fill();
-        ctx.strokeStyle = "#af9b15";
-        ctx.lineWidth = 1;
+
+        ctx.save();
+        ctx.translate(ball.x, ball.y);
+        ctx.rotate(ball.spin);
+        ctx.strokeStyle = "#b39b17";
+        ctx.lineWidth = 1.2;
         ctx.beginPath();
-        ctx.arc(ball.x, ball.y, ball.radius - 2, 0.5, Math.PI + 0.5);
+        ctx.arc(0, 0, ball.radius - 2, 0.5, Math.PI + 0.5);
         ctx.stroke();
+        ctx.restore();
+      }
+
+      function drawShadow(x, y, radiusX, radiusY, alpha) {
+        ctx.fillStyle = "rgba(0, 0, 0, " + String(alpha) + ")";
+        ctx.beginPath();
+        ctx.ellipse(x, y, radiusX, radiusY, 0, 0, TAU);
+        ctx.fill();
       }
 
       function drawPlayer() {
-        ctx.save();
-        ctx.translate(player.x, player.y);
+        const bob = player.moving
+          ? Math.sin(player.walkCycle) * 1.55
+          : Math.sin(state.sceneTime * 2) * 0.45;
 
-        ctx.strokeStyle = "#8a8a8a";
+        ctx.save();
+        ctx.translate(player.x, player.y + bob);
+
+        ctx.strokeStyle = "#7a7a7a";
         ctx.lineWidth = 3;
         ctx.beginPath();
-        ctx.moveTo(7, 8);
-        ctx.lineTo(12, 24);
+        ctx.moveTo(9, 6);
+        ctx.lineTo(13, 24);
         ctx.stroke();
 
-        ctx.fillStyle = "#6a4c93";
+        const dressGradient = ctx.createLinearGradient(0, -10, 0, 20);
+        dressGradient.addColorStop(0, "#8e6ac3");
+        dressGradient.addColorStop(1, "#5f3d8f");
+        ctx.fillStyle = dressGradient;
         ctx.beginPath();
-        ctx.arc(0, 4, player.radius, 0, Math.PI * 2);
+        ctx.ellipse(0, 5, 16, 15, 0, 0, TAU);
         ctx.fill();
 
-        ctx.fillStyle = "#f1d0b0";
+        ctx.fillStyle = "#f2d3b4";
         ctx.beginPath();
-        ctx.arc(0, -11, 8.5, 0, Math.PI * 2);
+        ctx.arc(0, -11, 8.8, 0, TAU);
         ctx.fill();
 
         ctx.strokeStyle = "#ececec";
-        ctx.lineWidth = 2;
+        ctx.lineWidth = 2.2;
         ctx.beginPath();
-        ctx.arc(0, -13, 7, Math.PI * 0.08, Math.PI * 0.92);
+        ctx.arc(0, -13, 7, Math.PI * 0.09, Math.PI * 0.91);
+        ctx.stroke();
+
+        ctx.strokeStyle = "#5f5f5f";
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.arc(-3.2, -11, 2.4, 0, TAU);
+        ctx.arc(3.2, -11, 2.4, 0, TAU);
+        ctx.moveTo(-0.8, -11);
+        ctx.lineTo(0.8, -11);
+        ctx.stroke();
+
+        ctx.strokeStyle = "#905f5f";
+        ctx.lineWidth = 1.1;
+        ctx.beginPath();
+        ctx.arc(0, -7.2, 2.2, 0.2, Math.PI - 0.2);
         ctx.stroke();
 
         ctx.restore();
       }
 
       function drawDog() {
+        const bob = Math.sin(dog.gait * 0.9) * 0.9;
+        const faceAngle = Math.atan2(dog.lookY, dog.lookX) * 0.16;
+        const wag = Math.sin(state.sceneTime * 14 + dog.gait * 0.6) * 0.42;
+
         ctx.save();
-        ctx.translate(dog.x, dog.y);
+        ctx.translate(dog.x, dog.y + bob);
+        ctx.rotate(faceAngle);
 
-        ctx.fillStyle = "#d8a444";
+        ctx.strokeStyle = "#bb8f32";
+        ctx.lineWidth = 3;
         ctx.beginPath();
-        ctx.ellipse(0, 3, 13, 11, 0, 0, Math.PI * 2);
+        ctx.moveTo(-11, 7);
+        ctx.lineTo(-15, 3);
+        ctx.lineTo(-12, 1 + wag * 5);
+        ctx.stroke();
+
+        const coatGradient = ctx.createLinearGradient(0, -6, 0, 18);
+        coatGradient.addColorStop(0, "#e1b259");
+        coatGradient.addColorStop(1, "#ba7f2f");
+        ctx.fillStyle = coatGradient;
+        ctx.beginPath();
+        ctx.ellipse(0, 4, 13, 11, 0, 0, TAU);
         ctx.fill();
 
+        ctx.fillStyle = "#c88d35";
         ctx.beginPath();
-        ctx.ellipse(-10, -1, 4, 6, 0.45, 0, Math.PI * 2);
-        ctx.ellipse(10, -1, 4, 6, -0.45, 0, Math.PI * 2);
+        ctx.ellipse(-9.5, -1, 3.8, 6.1, 0.45, 0, TAU);
+        ctx.ellipse(9.5, -1, 3.8, 6.1, -0.45, 0, TAU);
         ctx.fill();
 
-        ctx.fillStyle = "#f4d395";
+        ctx.fillStyle = "#f7d8a0";
         ctx.beginPath();
-        ctx.arc(0, -5, 7, 0, Math.PI * 2);
+        ctx.arc(0, -5, 7.1, 0, TAU);
         ctx.fill();
 
-        ctx.fillStyle = "#222222";
+        ctx.fillStyle = "#272727";
         ctx.beginPath();
-        ctx.arc(0, -4, 1.4, 0, Math.PI * 2);
+        ctx.arc(0, -4, 1.4, 0, TAU);
+        ctx.fill();
+        ctx.beginPath();
+        ctx.arc(-2.4, -6.2, 1.1, 0, TAU);
+        ctx.arc(2.4, -6.2, 1.1, 0, TAU);
         ctx.fill();
 
         ctx.restore();
@@ -729,12 +1200,25 @@
         if (gap > 155 || dog.state !== "wander") {
           return;
         }
-        ctx.strokeStyle = "#4e4e4e";
+        ctx.save();
+        ctx.strokeStyle = "rgba(64,64,64,0.75)";
         ctx.lineWidth = 2;
+        ctx.setLineDash([4, 4]);
         ctx.beginPath();
-        ctx.moveTo(player.x, player.y + 2);
-        ctx.lineTo(dog.x, dog.y + 2);
+        ctx.moveTo(player.x + 1, player.y + 3);
+        ctx.lineTo(dog.x + 1, dog.y + 3);
         ctx.stroke();
+        ctx.restore();
+      }
+
+      function drawSparkles() {
+        for (const particle of sparkles) {
+          const lifeRatio = 1 - particle.age / particle.life;
+          ctx.fillStyle = "rgba(" + particle.color + "," + String(lifeRatio) + ")";
+          ctx.beginPath();
+          ctx.arc(particle.x, particle.y, particle.size * lifeRatio, 0, TAU);
+          ctx.fill();
+        }
       }
 
       function render() {
@@ -746,8 +1230,11 @@
 
         drawBall();
         drawLeash();
+        drawShadow(player.x, player.y + 15, 14, 5.4, 0.2);
+        drawShadow(dog.x, dog.y + 12, 12, 5.1, 0.17);
         drawPlayer();
         drawDog();
+        drawSparkles();
       }
 
       function frame(timestamp) {
@@ -757,7 +1244,13 @@
 
         const dt = Math.min(0.05, (timestamp - state.lastTimestamp) / 1000);
         state.lastTimestamp = timestamp;
+        state.sceneTime += dt;
 
+        if (ball.active) {
+          ball.spin += dt * 7;
+        }
+
+        updateSparkles(dt);
         updateGame(dt);
         render();
         refreshHud();
@@ -792,6 +1285,7 @@
 
           button.addEventListener("pointerdown", (event) => {
             event.preventDefault();
+            ensureAudioReady();
             if (pointerToDir.has(event.pointerId)) {
               return;
             }
@@ -818,17 +1312,34 @@
 
         feedBtn.addEventListener("pointerdown", (event) => {
           event.preventDefault();
-          feedBuddy();
+          ensureAudioReady();
+          feedMax();
         });
         throwBtn.addEventListener("pointerdown", (event) => {
           event.preventDefault();
+          ensureAudioReady();
           throwBall();
         });
 
         startBtn.addEventListener("pointerdown", (event) => {
           event.preventDefault();
+          ensureAudioReady();
           clearMovement();
           resetGame();
+        });
+
+        audioToggle.addEventListener("pointerdown", (event) => {
+          event.preventDefault();
+          ensureAudioReady();
+          audioState.enabled = !audioState.enabled;
+          if (audioState.masterGain && audioState.context) {
+            const target = audioState.enabled ? 0.16 : 0.0001;
+            audioState.masterGain.gain.setTargetAtTime(target, audioState.context.currentTime, 0.03);
+          }
+          setAudioLabel();
+          if (audioState.enabled) {
+            playTone(660, 0.1, "triangle", 0.04, 0);
+          }
         });
 
         document.addEventListener("keydown", (event) => {
@@ -847,14 +1358,26 @@
             input.right = true;
             event.preventDefault();
           } else if ((key === "f" || key === " ") && !event.repeat) {
+            ensureAudioReady();
             throwBall();
             event.preventDefault();
           } else if (key === "e" && !event.repeat) {
-            feedBuddy();
+            ensureAudioReady();
+            feedMax();
             event.preventDefault();
           } else if (key === "r" && !event.repeat) {
+            ensureAudioReady();
             clearMovement();
             resetGame();
+            event.preventDefault();
+          } else if (key === "m" && !event.repeat) {
+            ensureAudioReady();
+            audioState.enabled = !audioState.enabled;
+            if (audioState.masterGain && audioState.context) {
+              const target = audioState.enabled ? 0.16 : 0.0001;
+              audioState.masterGain.gain.setTargetAtTime(target, audioState.context.currentTime, 0.03);
+            }
+            setAudioLabel();
             event.preventDefault();
           }
         });
@@ -873,6 +1396,7 @@
         });
       }
 
+      setAudioLabel();
       bindControls();
       refreshHud();
       render();
