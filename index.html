@@ -1,1 +1,883 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <title>Golden Walk with Buddy</title>
+  <style>
+    :root {
+      color-scheme: only light;
+    }
 
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+    }
+
+    body {
+      margin: 0;
+      font-family: Arial, Helvetica, sans-serif;
+      background: #f4f4f4;
+      color: #1f1f1f;
+      display: flex;
+      justify-content: center;
+      padding: 10px 8px calc(10px + env(safe-area-inset-bottom));
+      touch-action: manipulation;
+    }
+
+    .game-shell {
+      width: min(100vw - 16px, 460px);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(20px, 5vw, 28px);
+      text-align: center;
+    }
+
+    .subtitle {
+      margin: 0;
+      text-align: center;
+      font-size: 14px;
+      color: #4d4d4d;
+    }
+
+    .hud {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 6px;
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .hud-item {
+      background: #ffffff;
+      border: 2px solid #dedede;
+      border-radius: 8px;
+      padding: 8px 10px;
+      text-align: center;
+    }
+
+    .canvas-wrap {
+      background: #ffffff;
+      border: 2px solid #d8d8d8;
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.08);
+    }
+
+    canvas {
+      width: 100%;
+      height: auto;
+      display: block;
+      touch-action: none;
+      background: #9bd46c;
+    }
+
+    .status-line {
+      min-height: 22px;
+      font-size: 14px;
+      text-align: center;
+      font-weight: 700;
+      color: #1f3f2d;
+    }
+
+    .status-line.warn {
+      color: #8f2d2d;
+    }
+
+    .result {
+      border-radius: 10px;
+      padding: 10px;
+      text-align: center;
+      font-weight: 700;
+      font-size: 15px;
+      border: 2px solid transparent;
+      display: none;
+    }
+
+    .result.show {
+      display: block;
+    }
+
+    .result.win {
+      background: #e6f8df;
+      border-color: #72c05f;
+      color: #215419;
+    }
+
+    .result.lose {
+      background: #ffe5e5;
+      border-color: #e57373;
+      color: #7d2323;
+    }
+
+    .controls {
+      display: flex;
+      gap: 10px;
+    }
+
+    .dpad {
+      flex: 1;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      grid-template-rows: repeat(3, 48px);
+      gap: 6px;
+    }
+
+    .action-panel {
+      width: 44%;
+      display: grid;
+      grid-template-rows: repeat(2, 1fr);
+      gap: 8px;
+    }
+
+    .btn {
+      border: 0;
+      border-radius: 10px;
+      font-size: 18px;
+      font-weight: 700;
+      background: #e1e1e1;
+      color: #222;
+      box-shadow: inset 0 -3px 0 rgba(0, 0, 0, 0.15);
+      touch-action: none;
+    }
+
+    .btn:active,
+    .btn.active {
+      transform: translateY(1px);
+      background: #d2d2d2;
+      box-shadow: inset 0 -1px 0 rgba(0, 0, 0, 0.15);
+    }
+
+    .move-up {
+      grid-column: 2;
+      grid-row: 1;
+    }
+
+    .move-left {
+      grid-column: 1;
+      grid-row: 2;
+    }
+
+    .move-right {
+      grid-column: 3;
+      grid-row: 2;
+    }
+
+    .move-down {
+      grid-column: 2;
+      grid-row: 3;
+    }
+
+    .action-btn {
+      font-size: 16px;
+      background: #cfe5ff;
+    }
+
+    .start-btn {
+      width: 100%;
+      border: 0;
+      border-radius: 10px;
+      background: #8b5cf6;
+      color: #fff;
+      font-size: 18px;
+      font-weight: 700;
+      padding: 12px 10px;
+      box-shadow: inset 0 -3px 0 rgba(0, 0, 0, 0.2);
+      touch-action: manipulation;
+    }
+
+    .start-btn:active {
+      transform: translateY(1px);
+      box-shadow: inset 0 -1px 0 rgba(0, 0, 0, 0.2);
+    }
+
+    .tips {
+      margin: 0;
+      font-size: 13px;
+      line-height: 1.35;
+      color: #3a3a3a;
+      background: #fff;
+      border: 1px solid #dddddd;
+      border-radius: 8px;
+      padding: 8px 10px;
+    }
+  </style>
+</head>
+<body>
+  <main class="game-shell">
+    <h1>Golden Walk with Buddy</h1>
+    <p class="subtitle">Help Nora care for her golden labrador in the park.</p>
+
+    <section class="hud">
+      <div class="hud-item">Bond: <span id="bondValue">0</span>/12</div>
+      <div class="hud-item">Happiness: <span id="happinessValue">100</span></div>
+      <div class="hud-item">Treats: <span id="treatValue">0</span></div>
+      <div class="hud-item">Time: <span id="timeValue">90</span>s</div>
+    </section>
+
+    <section class="canvas-wrap">
+      <canvas id="gameCanvas" width="360" height="520" aria-label="Game area"></canvas>
+    </section>
+
+    <div id="statusLine" class="status-line">Tap Start, then keep Buddy happy.</div>
+    <div id="resultBox" class="result"></div>
+
+    <section class="controls">
+      <div class="dpad">
+        <button class="btn move-up" data-dir="up" aria-label="Move up">U</button>
+        <button class="btn move-left" data-dir="left" aria-label="Move left">L</button>
+        <button class="btn move-right" data-dir="right" aria-label="Move right">R</button>
+        <button class="btn move-down" data-dir="down" aria-label="Move down">D</button>
+      </div>
+
+      <div class="action-panel">
+        <button class="btn action-btn" id="feedBtn" aria-label="Feed Buddy">Feed Buddy</button>
+        <button class="btn action-btn" id="throwBtn" aria-label="Throw ball">Throw Ball</button>
+      </div>
+    </section>
+
+    <button id="startBtn" class="start-btn">Start Walk</button>
+
+    <p class="tips">
+      Goal: reach 12 bond points before time runs out.<br>
+      Gain bond by feeding Buddy when close, or by throwing the ball for fetch.<br>
+      Collect biscuit icons to stock treats. Stay near Buddy to protect happiness.
+    </p>
+  </main>
+
+  <script>
+    (function () {
+      "use strict";
+
+      const WORLD_WIDTH = 360;
+      const WORLD_HEIGHT = 520;
+
+      const canvas = document.getElementById("gameCanvas");
+      const ctx = canvas.getContext("2d");
+
+      const bondValue = document.getElementById("bondValue");
+      const happinessValue = document.getElementById("happinessValue");
+      const treatValue = document.getElementById("treatValue");
+      const timeValue = document.getElementById("timeValue");
+      const statusLine = document.getElementById("statusLine");
+      const resultBox = document.getElementById("resultBox");
+
+      const startBtn = document.getElementById("startBtn");
+      const feedBtn = document.getElementById("feedBtn");
+      const throwBtn = document.getElementById("throwBtn");
+      const moveButtons = Array.from(document.querySelectorAll("[data-dir]"));
+
+      const state = {
+        running: false,
+        timeLeft: 90,
+        maxTime: 90,
+        bond: 0,
+        targetBond: 12,
+        happiness: 100,
+        treats: 0,
+        spawnTimer: 0,
+        throwCooldown: 0,
+        lastTimestamp: 0,
+        statusTimer: 0
+      };
+
+      const input = {
+        up: false,
+        down: false,
+        left: false,
+        right: false
+      };
+
+      const player = {
+        x: WORLD_WIDTH * 0.5,
+        y: WORLD_HEIGHT - 95,
+        radius: 16,
+        speed: 175,
+        faceX: 0,
+        faceY: -1
+      };
+
+      const dog = {
+        x: WORLD_WIDTH * 0.62,
+        y: WORLD_HEIGHT - 110,
+        radius: 14,
+        speed: 125,
+        state: "wander",
+        targetX: WORLD_WIDTH * 0.62,
+        targetY: WORLD_HEIGHT - 110
+      };
+
+      const ball = {
+        active: false,
+        x: 0,
+        y: 0,
+        radius: 6
+      };
+
+      const treats = [];
+      const pointerToDir = new Map();
+      const dirCounts = { up: 0, down: 0, left: 0, right: 0 };
+
+      function random(min, max) {
+        return min + Math.random() * (max - min);
+      }
+
+      function clamp(value, min, max) {
+        return Math.max(min, Math.min(max, value));
+      }
+
+      function distance(x1, y1, x2, y2) {
+        const dx = x2 - x1;
+        const dy = y2 - y1;
+        return Math.hypot(dx, dy);
+      }
+
+      function setStatus(text, seconds, isWarn) {
+        statusLine.textContent = text;
+        statusLine.classList.toggle("warn", Boolean(isWarn));
+        state.statusTimer = seconds || 0;
+      }
+
+      function setResult(text, didWin) {
+        resultBox.textContent = text;
+        resultBox.className = "result show " + (didWin ? "win" : "lose");
+      }
+
+      function clearResult() {
+        resultBox.textContent = "";
+        resultBox.className = "result";
+      }
+
+      function refreshHud() {
+        bondValue.textContent = String(state.bond);
+        happinessValue.textContent = String(Math.round(state.happiness));
+        treatValue.textContent = String(state.treats);
+        timeValue.textContent = String(Math.max(0, Math.ceil(state.timeLeft)));
+      }
+
+      function spawnTreat() {
+        if (treats.length >= 16) {
+          return;
+        }
+
+        for (let i = 0; i < 24; i += 1) {
+          const x = random(20, WORLD_WIDTH - 20);
+          const y = random(20, WORLD_HEIGHT - 20);
+
+          if (distance(x, y, player.x, player.y) < 45) {
+            continue;
+          }
+          if (distance(x, y, dog.x, dog.y) < 40) {
+            continue;
+          }
+
+          let overlaps = false;
+          for (const t of treats) {
+            if (distance(x, y, t.x, t.y) < 18) {
+              overlaps = true;
+              break;
+            }
+          }
+          if (!overlaps) {
+            treats.push({ x, y, radius: 8 });
+            return;
+          }
+        }
+      }
+
+      function chooseDogWanderTarget() {
+        const angle = random(0, Math.PI * 2);
+        const radius = random(45, 125);
+        dog.targetX = clamp(player.x + Math.cos(angle) * radius, 14, WORLD_WIDTH - 14);
+        dog.targetY = clamp(player.y + Math.sin(angle) * radius, 14, WORLD_HEIGHT - 14);
+      }
+
+      function moveToward(entity, targetX, targetY, maxStep) {
+        const dx = targetX - entity.x;
+        const dy = targetY - entity.y;
+        const dist = Math.hypot(dx, dy);
+        if (dist <= maxStep || dist < 0.0001) {
+          entity.x = targetX;
+          entity.y = targetY;
+          return true;
+        }
+        entity.x += (dx / dist) * maxStep;
+        entity.y += (dy / dist) * maxStep;
+        return false;
+      }
+
+      function resetGame() {
+        state.running = true;
+        state.timeLeft = state.maxTime;
+        state.bond = 0;
+        state.happiness = 100;
+        state.treats = 0;
+        state.spawnTimer = 0;
+        state.throwCooldown = 0;
+        state.statusTimer = 0;
+
+        player.x = WORLD_WIDTH * 0.5;
+        player.y = WORLD_HEIGHT - 95;
+        player.faceX = 0;
+        player.faceY = -1;
+
+        dog.x = WORLD_WIDTH * 0.62;
+        dog.y = WORLD_HEIGHT - 110;
+        dog.state = "wander";
+        chooseDogWanderTarget();
+
+        ball.active = false;
+        treats.length = 0;
+        for (let i = 0; i < 6; i += 1) {
+          spawnTreat();
+        }
+
+        clearResult();
+        setStatus("Walk started. Care for Buddy!", 1.7, false);
+        refreshHud();
+      }
+
+      function endGame(didWin, text) {
+        state.running = false;
+        setResult(text, didWin);
+        setStatus(didWin ? "Great teamwork!" : "Try another walk.", 0, !didWin);
+      }
+
+      function feedBuddy() {
+        if (!state.running) {
+          return;
+        }
+        if (state.treats <= 0) {
+          setStatus("Collect biscuits before feeding Buddy.", 1.4, true);
+          return;
+        }
+
+        const nearDog = distance(player.x, player.y, dog.x, dog.y) <= 74;
+        if (!nearDog) {
+          setStatus("Move closer to Buddy to feed him.", 1.4, true);
+          return;
+        }
+
+        state.treats -= 1;
+        state.happiness = Math.min(100, state.happiness + 14);
+        state.bond += 1;
+        setStatus("Buddy loved that treat!", 1.2, false);
+      }
+
+      function throwBall() {
+        if (!state.running) {
+          return;
+        }
+        if (ball.active) {
+          setStatus("Buddy is already fetching.", 1.2, true);
+          return;
+        }
+        if (state.throwCooldown > 0) {
+          setStatus("Ball cooldown...", 0.7, true);
+          return;
+        }
+
+        const dirX = player.faceX || 0;
+        const dirY = player.faceY || -1;
+        const distanceAhead = 128;
+
+        ball.x = clamp(
+          player.x + dirX * distanceAhead + random(-18, 18),
+          10,
+          WORLD_WIDTH - 10
+        );
+        ball.y = clamp(
+          player.y + dirY * distanceAhead + random(-18, 18),
+          10,
+          WORLD_HEIGHT - 10
+        );
+
+        ball.active = true;
+        dog.state = "fetch-ball";
+        state.throwCooldown = 1.8;
+        setStatus("Buddy runs for the ball!", 1.1, false);
+      }
+
+      function updatePlayer(dt) {
+        const axisX = (input.right ? 1 : 0) - (input.left ? 1 : 0);
+        const axisY = (input.down ? 1 : 0) - (input.up ? 1 : 0);
+
+        if (axisX === 0 && axisY === 0) {
+          return;
+        }
+
+        const length = Math.hypot(axisX, axisY);
+        const dirX = axisX / length;
+        const dirY = axisY / length;
+
+        player.x = clamp(player.x + dirX * player.speed * dt, 12, WORLD_WIDTH - 12);
+        player.y = clamp(player.y + dirY * player.speed * dt, 12, WORLD_HEIGHT - 12);
+        player.faceX = dirX;
+        player.faceY = dirY;
+      }
+
+      function updateDog(dt) {
+        if (dog.state === "wander") {
+          const reached = moveToward(dog, dog.targetX, dog.targetY, dog.speed * dt);
+          if (reached) {
+            chooseDogWanderTarget();
+          }
+          return;
+        }
+
+        if (dog.state === "fetch-ball") {
+          const reachedBall = moveToward(dog, ball.x, ball.y, (dog.speed + 45) * dt);
+          if (reachedBall) {
+            dog.state = "fetch-return";
+          }
+          return;
+        }
+
+        if (dog.state === "fetch-return") {
+          moveToward(dog, player.x, player.y, (dog.speed + 55) * dt);
+          ball.x = dog.x;
+          ball.y = dog.y;
+
+          if (distance(dog.x, dog.y, player.x, player.y) < player.radius + dog.radius + 6) {
+            ball.active = false;
+            dog.state = "wander";
+            chooseDogWanderTarget();
+            state.happiness = Math.min(100, state.happiness + 17);
+            state.bond += 1;
+            setStatus("Buddy brought it back!", 1.1, false);
+          }
+        }
+      }
+
+      function updateTreatCollection() {
+        for (let i = treats.length - 1; i >= 0; i -= 1) {
+          const t = treats[i];
+          if (distance(player.x, player.y, t.x, t.y) <= player.radius + t.radius + 3) {
+            treats.splice(i, 1);
+            state.treats += 1;
+          }
+        }
+      }
+
+      function updateGame(dt) {
+        if (!state.running) {
+          return;
+        }
+
+        state.timeLeft = Math.max(0, state.timeLeft - dt);
+        state.spawnTimer += dt;
+        state.throwCooldown = Math.max(0, state.throwCooldown - dt);
+
+        if (state.statusTimer > 0) {
+          state.statusTimer = Math.max(0, state.statusTimer - dt);
+          if (state.statusTimer === 0 && state.running) {
+            setStatus("Keep Buddy close, fed, and active.", 0, false);
+          }
+        }
+
+        if (state.spawnTimer >= 2.15) {
+          state.spawnTimer = 0;
+          spawnTreat();
+        }
+
+        updatePlayer(dt);
+        updateDog(dt);
+        updateTreatCollection();
+
+        const playerDogDistance = distance(player.x, player.y, dog.x, dog.y);
+        let drain = 0.72 * dt;
+
+        if (playerDogDistance > 150) {
+          drain += 0.95 * dt;
+        }
+        if (playerDogDistance > 225) {
+          drain += 0.85 * dt;
+        }
+
+        state.happiness = Math.max(0, state.happiness - drain);
+
+        if (state.bond >= state.targetBond) {
+          endGame(true, "You built strong trust! Nora and Buddy had a joyful walk.");
+          return;
+        }
+
+        if (state.happiness <= 0) {
+          endGame(false, "Buddy became stressed. Stay close and care for him faster.");
+          return;
+        }
+
+        if (state.timeLeft <= 0) {
+          endGame(false, "Time is up. Keep feeding and fetching to reach 12 bond.");
+        }
+      }
+
+      function drawGround() {
+        ctx.fillStyle = "#9bd46c";
+        ctx.fillRect(0, 0, WORLD_WIDTH, WORLD_HEIGHT);
+
+        ctx.fillStyle = "#cdb88b";
+        ctx.fillRect(0, WORLD_HEIGHT * 0.44, WORLD_WIDTH, 64);
+
+        ctx.fillStyle = "#79bc4f";
+        for (let i = 0; i < 6; i += 1) {
+          const x = 24 + i * 63;
+          const y = 30 + (i % 2) * 16;
+          ctx.beginPath();
+          ctx.arc(x, y, 14, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        ctx.fillStyle = "#6b4f2b";
+        ctx.fillRect(18, WORLD_HEIGHT - 72, 58, 10);
+        ctx.fillRect(WORLD_WIDTH - 76, WORLD_HEIGHT - 72, 58, 10);
+      }
+
+      function drawTreatItem(x, y, radius) {
+        ctx.fillStyle = "#9a5a1e";
+        ctx.beginPath();
+        ctx.arc(x, y, radius, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = "#f6d7aa";
+        ctx.beginPath();
+        ctx.arc(x - 2, y - 2, 1.4, 0, Math.PI * 2);
+        ctx.arc(x + 2, y + 1, 1.2, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      function drawBall() {
+        if (!ball.active) {
+          return;
+        }
+        ctx.fillStyle = "#f1de3e";
+        ctx.beginPath();
+        ctx.arc(ball.x, ball.y, ball.radius, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = "#af9b15";
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.arc(ball.x, ball.y, ball.radius - 2, 0.5, Math.PI + 0.5);
+        ctx.stroke();
+      }
+
+      function drawPlayer() {
+        ctx.save();
+        ctx.translate(player.x, player.y);
+
+        ctx.strokeStyle = "#8a8a8a";
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(7, 8);
+        ctx.lineTo(12, 24);
+        ctx.stroke();
+
+        ctx.fillStyle = "#6a4c93";
+        ctx.beginPath();
+        ctx.arc(0, 4, player.radius, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = "#f1d0b0";
+        ctx.beginPath();
+        ctx.arc(0, -11, 8.5, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.strokeStyle = "#ececec";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(0, -13, 7, Math.PI * 0.08, Math.PI * 0.92);
+        ctx.stroke();
+
+        ctx.restore();
+      }
+
+      function drawDog() {
+        ctx.save();
+        ctx.translate(dog.x, dog.y);
+
+        ctx.fillStyle = "#d8a444";
+        ctx.beginPath();
+        ctx.ellipse(0, 3, 13, 11, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.beginPath();
+        ctx.ellipse(-10, -1, 4, 6, 0.45, 0, Math.PI * 2);
+        ctx.ellipse(10, -1, 4, 6, -0.45, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = "#f4d395";
+        ctx.beginPath();
+        ctx.arc(0, -5, 7, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = "#222222";
+        ctx.beginPath();
+        ctx.arc(0, -4, 1.4, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.restore();
+      }
+
+      function drawLeash() {
+        const gap = distance(player.x, player.y, dog.x, dog.y);
+        if (gap > 155 || dog.state !== "wander") {
+          return;
+        }
+        ctx.strokeStyle = "#4e4e4e";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(player.x, player.y + 2);
+        ctx.lineTo(dog.x, dog.y + 2);
+        ctx.stroke();
+      }
+
+      function render() {
+        drawGround();
+
+        for (const t of treats) {
+          drawTreatItem(t.x, t.y, t.radius);
+        }
+
+        drawBall();
+        drawLeash();
+        drawPlayer();
+        drawDog();
+      }
+
+      function frame(timestamp) {
+        if (!state.lastTimestamp) {
+          state.lastTimestamp = timestamp;
+        }
+
+        const dt = Math.min(0.05, (timestamp - state.lastTimestamp) / 1000);
+        state.lastTimestamp = timestamp;
+
+        updateGame(dt);
+        render();
+        refreshHud();
+        window.requestAnimationFrame(frame);
+      }
+
+      function activateDirection(dir) {
+        dirCounts[dir] += 1;
+        input[dir] = dirCounts[dir] > 0;
+      }
+
+      function releaseDirection(dir) {
+        dirCounts[dir] = Math.max(0, dirCounts[dir] - 1);
+        input[dir] = dirCounts[dir] > 0;
+      }
+
+      function clearMovement() {
+        input.up = false;
+        input.down = false;
+        input.left = false;
+        input.right = false;
+        dirCounts.up = 0;
+        dirCounts.down = 0;
+        dirCounts.left = 0;
+        dirCounts.right = 0;
+        pointerToDir.clear();
+      }
+
+      function bindControls() {
+        moveButtons.forEach((button) => {
+          const dir = button.dataset.dir;
+
+          button.addEventListener("pointerdown", (event) => {
+            event.preventDefault();
+            if (pointerToDir.has(event.pointerId)) {
+              return;
+            }
+            pointerToDir.set(event.pointerId, dir);
+            activateDirection(dir);
+            button.classList.add("active");
+            button.setPointerCapture(event.pointerId);
+          });
+
+          const release = (event) => {
+            const heldDir = pointerToDir.get(event.pointerId);
+            if (!heldDir) {
+              return;
+            }
+            pointerToDir.delete(event.pointerId);
+            releaseDirection(heldDir);
+            button.classList.remove("active");
+          };
+
+          button.addEventListener("pointerup", release);
+          button.addEventListener("pointercancel", release);
+          button.addEventListener("lostpointercapture", release);
+        });
+
+        feedBtn.addEventListener("pointerdown", (event) => {
+          event.preventDefault();
+          feedBuddy();
+        });
+        throwBtn.addEventListener("pointerdown", (event) => {
+          event.preventDefault();
+          throwBall();
+        });
+
+        startBtn.addEventListener("pointerdown", (event) => {
+          event.preventDefault();
+          clearMovement();
+          resetGame();
+        });
+
+        document.addEventListener("keydown", (event) => {
+          const key = event.key.toLowerCase();
+
+          if (key === "arrowup" || key === "w") {
+            input.up = true;
+            event.preventDefault();
+          } else if (key === "arrowdown" || key === "s") {
+            input.down = true;
+            event.preventDefault();
+          } else if (key === "arrowleft" || key === "a") {
+            input.left = true;
+            event.preventDefault();
+          } else if (key === "arrowright" || key === "d") {
+            input.right = true;
+            event.preventDefault();
+          } else if ((key === "f" || key === " ") && !event.repeat) {
+            throwBall();
+            event.preventDefault();
+          } else if (key === "e" && !event.repeat) {
+            feedBuddy();
+            event.preventDefault();
+          } else if (key === "r" && !event.repeat) {
+            clearMovement();
+            resetGame();
+            event.preventDefault();
+          }
+        });
+
+        document.addEventListener("keyup", (event) => {
+          const key = event.key.toLowerCase();
+          if (key === "arrowup" || key === "w") {
+            input.up = false;
+          } else if (key === "arrowdown" || key === "s") {
+            input.down = false;
+          } else if (key === "arrowleft" || key === "a") {
+            input.left = false;
+          } else if (key === "arrowright" || key === "d") {
+            input.right = false;
+          }
+        });
+      }
+
+      bindControls();
+      refreshHud();
+      render();
+      window.requestAnimationFrame(frame);
+    })();
+  </script>
+</body>
+</html>
